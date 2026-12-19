@@ -10,15 +10,12 @@ import {
   useUpdateOrderStatusMutation,
 } from '@/features/api/apiSlice';
 import StatusBadge from '@/components/StatusBadge';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { formatCurrency, formatDate, formatOrderLabel } from '@/lib/utils';
 import {
   ShoppingBag,
-  Clock,
   CheckCircle2,
   XCircle,
-  Scissors,
   ArrowRight,
-  Filter,
   User,
   Phone,
   FileText,
@@ -67,11 +64,11 @@ function TailorOrdersContent() {
       await updateOrderStatus({
         orderId,
         status: 'ACCEPTED',
-        note: 'Order confirmed and accepted into production schedule',
+        note: 'Order confirmed and accepted into schedule',
       }).unwrap();
       refetch();
     } catch (err: any) {
-      alert(err?.data?.message || 'Failed to accept order');
+      alert(err?.data?.message || 'Could not accept order');
     }
   };
 
@@ -87,38 +84,36 @@ function TailorOrdersContent() {
       setRejectReason('');
       refetch();
     } catch (err: any) {
-      alert(err?.data?.message || 'Failed to reject order');
+      alert(err?.data?.message || 'Could not decline order');
     }
   };
 
   if (!isAuthenticated || user?.role !== 'TAILOR') return null;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-6 space-y-6">
       <div>
-        <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-          Tailor Order Management
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Review incoming requests, accept jobs, and update production stages for your assigned orders
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#373312] tracking-tight">Orders</h1>
+        <p className="mt-1 text-sm text-[#766B38]">
+          Review new requests and update progress on active orders
         </p>
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#E8DFC0] pb-3">
         {[
           { key: 'all', label: 'All Orders' },
-          { key: 'incoming', label: 'Incoming Requests (Pending Acceptance)' },
-          { key: 'active', label: 'Active In-Progress' },
-          { key: 'completed', label: 'Completed & Archived' },
+          { key: 'incoming', label: 'New Requests' },
+          { key: 'active', label: 'In Progress' },
+          { key: 'completed', label: 'Completed' },
         ].map((tab) => (
           <button
             key={tab.key}
             onClick={() => setActiveFilter(tab.key)}
-            className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all ${
+            className={`px-3.5 py-1.5 text-xs font-medium rounded-lg border ${
               activeFilter === tab.key
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-[#373312] text-white border-[#373312]'
+                : 'bg-white text-[#564E29] border-[#E8DFC0] hover:bg-[#FDF5CE]'
             }`}
           >
             {tab.label}
@@ -126,138 +121,131 @@ function TailorOrdersContent() {
         ))}
       </div>
 
-      {/* Loading Skeletons */}
+      {/* Loading */}
       {isLoading && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="bg-white border border-slate-200 rounded-3xl p-6 h-36 animate-pulse"
+              className="bg-white border border-[#E8DFC0] rounded-xl p-5 h-32 animate-pulse"
             />
           ))}
         </div>
       )}
 
-      {/* Empty State */}
+      {/* Empty */}
       {!isLoading && orders.length === 0 && (
-        <div className="bg-white border border-slate-200 rounded-3xl p-12 text-center space-y-4">
-          <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mx-auto text-slate-400">
-            <ShoppingBag className="w-8 h-8" />
+        <div className="bg-white border border-[#E8DFC0] rounded-2xl p-10 text-center space-y-3">
+          <div className="w-12 h-12 rounded-full bg-[#FDF5CE] flex items-center justify-center mx-auto text-[#373312]">
+            <ShoppingBag className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-bold text-slate-900">No orders found</h3>
-          <p className="text-sm text-slate-500 max-w-sm mx-auto">
+          <h3 className="text-base font-semibold text-[#373312]">No orders found</h3>
+          <p className="text-sm text-[#766B38] max-w-sm mx-auto">
             {activeFilter === 'incoming'
-              ? 'There are currently no new incoming order requests awaiting confirmation.'
-              : 'No orders found matching this filter category.'}
+              ? 'No new order requests are waiting right now.'
+              : 'No orders match this filter.'}
           </p>
         </div>
       )}
 
       {/* Orders List */}
       {!isLoading && orders.length > 0 && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {orders.map((order: any) => {
             const isPendingAcceptance = order.status === 'ORDER_PLACED';
 
             return (
               <div
                 key={order.id}
-                className={`bg-white border rounded-3xl p-6 shadow-sm transition-all ${
+                className={`bg-white border rounded-xl p-5 ${
                   isPendingAcceptance
-                    ? 'border-amber-300 ring-2 ring-amber-50'
-                    : 'border-slate-200 hover:border-blue-300'
+                    ? 'border-[#E8CE63] bg-[#FDF5CE]/40'
+                    : 'border-[#E8DFC0] hover:border-[#FFA33D]'
                 }`}
               >
-                <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-                  {/* Left Column: Order Information */}
-                  <div className="space-y-3 flex-1">
+                <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                  <div className="space-y-2.5 flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-bold text-slate-900">
-                        {order.orderNumber}
+                      <span className="text-xs font-semibold text-[#373312]">
+                        {formatOrderLabel(order.orderNumber)}
                       </span>
                       <StatusBadge status={order.status} size="sm" />
                       {isPendingAcceptance && (
-                        <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 text-amber-800">
-                          Action Required
+                        <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#F8DC62] text-[#766B38]">
+                          Needs Reply
                         </span>
                       )}
                     </div>
 
                     <div>
-                      <h3 className="text-base font-bold text-slate-800">
+                      <h3 className="text-base font-semibold text-[#373312]">
                         {order.service?.name} (Qty: {order.quantity})
                       </h3>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        {order.service?.description}
-                      </p>
+                      {order.service?.description && (
+                        <p className="text-xs text-[#766B38] mt-0.5">{order.service.description}</p>
+                      )}
                     </div>
 
-                    {/* Customer Info & Target Delivery */}
-                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-600 pt-2 border-t border-slate-100">
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-[#564E29] pt-2 border-t border-[#FDF5CE]">
                       <div className="flex items-center gap-1.5">
-                        <User className="w-3.5 h-3.5 text-slate-400" />
-                        <span className="font-semibold text-slate-800">
-                          {order.customer?.name}
-                        </span>
+                        <User className="w-3.5 h-3.5 text-[#E96A00]" />
+                        <span className="font-medium text-[#373312]">{order.customer?.name}</span>
                       </div>
 
                       {order.customer?.phone && (
                         <div className="flex items-center gap-1.5">
-                          <Phone className="w-3.5 h-3.5 text-slate-400" />
+                          <Phone className="w-3.5 h-3.5 text-[#E96A00]" />
                           <span>{order.customer?.phone}</span>
                         </div>
                       )}
 
                       <div className="flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-blue-500" />
-                        <span>Target: {formatDate(order.requestedDeliveryDate)}</span>
+                        <Calendar className="w-3.5 h-3.5 text-[#E96A00]" />
+                        <span>Due: {formatDate(order.requestedDeliveryDate)}</span>
                       </div>
 
-                      <div className="flex items-center gap-1.5 font-semibold text-slate-800">
-                        <span>Total: {formatCurrency(order.totalPrice)}</span>
+                      <div className="font-semibold text-[#373312]">
+                        {formatCurrency(order.totalPrice)}
                       </div>
                     </div>
 
-                    {/* Instructions Preview */}
                     {order.instructions && (
-                      <div className="bg-slate-50 p-3 rounded-xl text-xs text-slate-700 flex items-start gap-2">
-                        <FileText className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                      <div className="bg-[#FAF6E8] border border-[#E8DFC0] p-2.5 rounded-lg text-xs text-[#373312] flex items-start gap-2">
+                        <FileText className="w-3.5 h-3.5 text-[#E96A00] shrink-0 mt-0.5" />
                         <p className="line-clamp-2">
-                          <strong className="text-slate-800">Instructions:</strong>{' '}
-                          {order.instructions}
+                          <strong className="font-medium">Notes:</strong> {order.instructions}
                         </p>
                       </div>
                     )}
                   </div>
 
-                  {/* Right Column: Actions */}
-                  <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto shrink-0 pt-4 lg:pt-0 border-t lg:border-t-0 border-slate-100">
-                    {isPendingAcceptance ? (
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full lg:w-auto shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-[#FDF5CE]">
+                    {isPendingAcceptance && (
                       <>
                         <button
                           onClick={() => handleAcceptOrder(order.id)}
                           disabled={isUpdating}
-                          className="w-full sm:w-auto px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-sm transition-all flex items-center justify-center gap-1.5"
+                          className="flex-1 sm:flex-none px-4 py-2 bg-[#373312] hover:bg-[#29260D] text-white font-medium text-xs rounded-lg flex items-center justify-center gap-1.5"
                         >
-                          <CheckCircle2 className="w-4 h-4" />
-                          <span>Accept Order</span>
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Accept</span>
                         </button>
                         <button
                           onClick={() => setRejectModalOrder(order)}
                           disabled={isUpdating}
-                          className="w-full sm:w-auto px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs rounded-xl border border-rose-200 transition-colors flex items-center justify-center gap-1.5"
+                          className="flex-1 sm:flex-none px-3.5 py-2 bg-[#FDF2F2] hover:bg-[#F9E1E1] text-[#8B3232] font-medium text-xs rounded-lg border border-[#EBCACA] flex items-center justify-center gap-1.5"
                         >
-                          <XCircle className="w-4 h-4" />
-                          <span>Reject</span>
+                          <XCircle className="w-3.5 h-3.5" />
+                          <span>Decline</span>
                         </button>
                       </>
-                    ) : null}
+                    )}
 
                     <Link
                       href={`/tailor/orders/${order.id}`}
-                      className="w-full sm:w-auto px-5 py-2.5 bg-slate-900 hover:bg-indigo-600 text-white font-semibold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm"
+                      className="flex-1 sm:flex-none px-4 py-2 bg-[#FDF5CE] hover:bg-[#E8DFC0] text-[#373312] font-medium text-xs rounded-lg flex items-center justify-center gap-1.5"
                     >
-                      <span>Stage Workbench</span>
+                      <span>Open</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
@@ -268,47 +256,42 @@ function TailorOrdersContent() {
         </div>
       )}
 
-      {/* Reject Order Modal */}
+      {/* Decline Order Modal */}
       {rejectModalOrder && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-4">
-            <div className="flex items-center gap-3 text-rose-600">
-              <div className="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
-                <XCircle className="w-6 h-6" />
+        <div className="fixed inset-0 z-50 bg-[#1B1908]/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-[#E8DFC0] rounded-2xl p-6 max-w-md w-full space-y-4">
+            <div className="flex items-center gap-3 text-[#8B3232]">
+              <div className="w-9 h-9 rounded-full bg-[#FDF2F2] border border-[#EBCACA] flex items-center justify-center shrink-0">
+                <XCircle className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900">
-                  Reject Order {rejectModalOrder.orderNumber}?
+                <h3 className="text-base font-bold text-[#373312]">
+                  Decline {formatOrderLabel(rejectModalOrder.orderNumber)}?
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[#766B38]">
                   Customer: {rejectModalOrder.customer?.name}
                 </p>
               </div>
             </div>
 
-            <p className="text-xs text-slate-600">
-              Please specify the reason for declining this order so the customer is properly
-              informed.
-            </p>
-
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Reason / Note for Customer
+              <label className="block text-xs font-semibold text-[#373312] mb-1">
+                Reason for customer
               </label>
               <textarea
                 rows={3}
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
-                placeholder="e.g. Schedule fully booked, required fabric unavailable, requested turnaround too tight..."
-                className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500"
+                placeholder="e.g. Shop fully booked this week, delivery date too soon..."
+                className="w-full px-3.5 py-2 text-xs bg-[#FAF6E8] border border-[#E8DFC0] rounded-lg text-[#373312] placeholder:text-[#9A8F60] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FFA33D]"
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => setRejectModalOrder(null)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
+                className="px-4 py-2 text-xs font-medium text-[#564E29] hover:bg-[#FDF5CE] rounded-lg"
               >
                 Cancel
               </button>
@@ -316,9 +299,9 @@ function TailorOrdersContent() {
                 type="button"
                 onClick={handleConfirmReject}
                 disabled={isUpdating}
-                className="px-5 py-2 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-sm"
+                className="px-4 py-2 text-xs font-medium bg-[#8B3232] hover:bg-[#702626] text-white rounded-lg"
               >
-                Confirm Rejection
+                Decline Order
               </button>
             </div>
           </div>
@@ -332,8 +315,8 @@ export default function TailorOrdersPage() {
   return (
     <Suspense
       fallback={
-        <div className="max-w-7xl mx-auto px-4 py-12 text-center text-slate-500 text-sm">
-          Loading tailor orders...
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-12 text-center text-[#766B38] text-sm">
+          Loading orders...
         </div>
       }
     >
@@ -341,4 +324,3 @@ export default function TailorOrdersPage() {
     </Suspense>
   );
 }
-

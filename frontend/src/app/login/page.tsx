@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { useDispatch } from 'react-redux';
 import { setCredentials } from '@/features/auth/authSlice';
 import { useLoginMutation } from '@/features/api/apiSlice';
-import { Scissors, Lock, Mail, AlertCircle, ArrowRight, Sparkles } from 'lucide-react';
+import { Scissors, Lock, Mail, AlertCircle, ArrowRight, UserCheck } from 'lucide-react';
 
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -63,105 +63,103 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8 bg-white border border-slate-200 p-8 sm:p-10 rounded-3xl shadow-xl shadow-slate-200/50">
+    <div className="min-h-[calc(100vh-10rem)] flex items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full space-y-6 bg-white border border-[#E8DFC0] p-7 sm:p-8 rounded-2xl">
         <div className="text-center">
-          <div className="mx-auto w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20 mb-4">
-            <Scissors className="w-6 h-6" />
+          <div className="mx-auto w-11 h-11 rounded-xl bg-[#373312] flex items-center justify-center text-[#F8DC62] mb-3.5">
+            <Scissors className="w-5 h-5" />
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Welcome Back
-          </h2>
-          <p className="mt-2 text-sm text-slate-600">
-            Sign in to access your customer or tailor account
+          <h2 className="text-2xl font-bold text-[#373312] tracking-tight">Welcome Back</h2>
+          <p className="mt-1 text-sm text-[#766B38]">
+            Sign in to your customer or tailor account
           </p>
         </div>
 
-        {/* Quick Demo Credentials Autofill */}
-        <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>One-Click Demo Accounts</span>
+        {/* Quick Demo Accounts */}
+        <div className="bg-[#FAF6E8] border border-[#E8DFC0] rounded-xl p-3 space-y-2">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-[#766B38]">
+            <UserCheck className="w-3.5 h-3.5 text-[#373312]" />
+            <span>Demo Accounts</span>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => handleFillDemo('customer@example.com')}
-              className="px-2.5 py-1.5 text-xs bg-white hover:bg-blue-50 hover:border-blue-300 border border-slate-200 rounded-lg text-slate-700 font-medium transition-colors text-left"
+              className="px-3 py-2 text-xs bg-white hover:bg-[#FDF5CE] hover:border-[#FFA33D] border border-[#E8DFC0] rounded-lg text-left"
             >
-              <span className="block font-semibold text-blue-600">Customer</span>
-              <span className="text-[11px] text-slate-500 truncate block">Priya Sharma</span>
+              <span className="block font-semibold text-[#373312]">Customer</span>
+              <span className="text-[11px] text-[#766B38] truncate block">Priya Sharma</span>
             </button>
             <button
               type="button"
               onClick={() => handleFillDemo('royal.tailors@example.com')}
-              className="px-2.5 py-1.5 text-xs bg-white hover:bg-blue-50 hover:border-blue-300 border border-slate-200 rounded-lg text-slate-700 font-medium transition-colors text-left"
+              className="px-3 py-2 text-xs bg-white hover:bg-[#FDF5CE] hover:border-[#E8CE63] border border-[#E8DFC0] rounded-lg text-left"
             >
-              <span className="block font-semibold text-indigo-600">Tailor</span>
-              <span className="text-[11px] text-slate-500 truncate block">Royal Heritage</span>
+              <span className="block font-semibold text-[#766B38]">Tailor</span>
+              <span className="text-[11px] text-[#766B38] truncate block">Royal Heritage</span>
             </button>
           </div>
         </div>
 
         {serverError && (
-          <div className="bg-rose-50 border border-rose-200 text-rose-700 text-sm p-4 rounded-xl flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 shrink-0 text-rose-600 mt-0.5" />
+          <div className="bg-[#FDF2F2] border border-[#EBCACA] text-[#8B3232] text-sm p-3.5 rounded-xl flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{serverError}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-[#373312] mb-1.5">
               Email Address
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8F8452]">
                 <Mail className="w-4 h-4" />
               </div>
               <input
                 type="email"
                 {...register('email')}
                 placeholder="you@example.com"
-                className={`w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50/50 border rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all ${
-                  errors.email ? 'border-rose-300' : 'border-slate-200'
+                className={`w-full pl-9 pr-3.5 py-2.5 text-sm bg-[#FAF6E8] border rounded-lg text-[#373312] placeholder:text-[#9A8F60] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FFA33D] focus:border-[#373312] ${
+                  errors.email ? 'border-[#D98888]' : 'border-[#E8DFC0]'
                 }`}
               />
             </div>
             {errors.email && (
-              <p className="mt-1 text-xs text-rose-600">{errors.email.message}</p>
+              <p className="mt-1 text-xs text-[#8B3232]">{errors.email.message}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-[#373312] mb-1.5">
               Password
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8F8452]">
                 <Lock className="w-4 h-4" />
               </div>
               <input
                 type="password"
                 {...register('password')}
-                placeholder="••••••••"
-                className={`w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50/50 border rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all ${
-                  errors.password ? 'border-rose-300' : 'border-slate-200'
+                placeholder="Enter your password"
+                className={`w-full pl-9 pr-3.5 py-2.5 text-sm bg-[#FAF6E8] border rounded-lg text-[#373312] placeholder:text-[#9A8F60] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FFA33D] focus:border-[#373312] ${
+                  errors.password ? 'border-[#D98888]' : 'border-[#E8DFC0]'
                 }`}
               />
             </div>
             {errors.password && (
-              <p className="mt-1 text-xs text-rose-600">{errors.password.message}</p>
+              <p className="mt-1 text-xs text-[#8B3232]">{errors.password.message}</p>
             )}
           </div>
 
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white font-semibold text-sm rounded-xl shadow-md hover:shadow-lg transition-all"
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-[#373312] hover:bg-[#29260D] disabled:bg-[#FFA33D] text-white font-medium text-sm rounded-lg"
           >
             {isLoading ? (
-              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
             ) : (
               <>
                 <span>Sign In</span>
@@ -171,9 +169,9 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="text-center text-sm text-slate-600">
-          Don't have an account?{' '}
-          <Link href="/register" className="font-semibold text-blue-600 hover:text-blue-700">
+        <div className="text-center text-sm text-[#766B38]">
+          New here?{' '}
+          <Link href="/register" className="font-semibold text-[#373312] hover:underline">
             Create an account
           </Link>
         </div>

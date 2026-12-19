@@ -7,7 +7,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/lib/store';
 import { useGetMyOrdersQuery } from '@/features/api/apiSlice';
 import StatusBadge from '@/components/StatusBadge';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { formatCurrency, formatDate, formatOrderLabel } from '@/lib/utils';
 import {
   ShoppingBag,
   Store,
@@ -16,7 +16,6 @@ import {
   PlusCircle,
   Scissors,
   Clock,
-  Filter,
 } from 'lucide-react';
 
 export default function CustomerOrdersPage() {
@@ -24,7 +23,7 @@ export default function CustomerOrdersPage() {
   const { isAuthenticated, isInitialized } = useSelector((state: RootState) => state.auth);
   const [activeTab, setActiveTab] = useState<'ALL' | 'ACTIVE' | 'COMPLETED'>('ALL');
 
-  const { data: response, isLoading, refetch } = useGetMyOrdersQuery(undefined, {
+  const { data: response, isLoading } = useGetMyOrdersQuery(undefined, {
     skip: !isAuthenticated,
   });
 
@@ -40,8 +39,7 @@ export default function CustomerOrdersPage() {
     }
   }, [isInitialized, isAuthenticated, router]);
 
-  if (!isInitialized) return null;
-  if (!isAuthenticated) return null;
+  if (!isInitialized || !isAuthenticated) return null;
 
   const filteredOrders = orders.filter((order: any) => {
     if (activeTab === 'ACTIVE') {
@@ -54,42 +52,42 @@ export default function CustomerOrdersPage() {
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-6 space-y-6">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-            My Stitching Orders
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#373312] tracking-tight">
+            My Orders
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            View order status, inspection checkpoints, and detailed tailor communications
+          <p className="mt-1 text-sm text-[#766B38]">
+            Check status updates and delivery dates for your orders
           </p>
         </div>
 
         <Link
           href="/customer/orders/new"
-          className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow transition-all flex items-center gap-2"
+          className="px-4 py-2.5 bg-[#373312] hover:bg-[#29260D] text-white font-medium text-xs rounded-lg flex items-center gap-1.5"
         >
           <PlusCircle className="w-4 h-4" />
-          <span>New Stitching Order</span>
+          <span>New Order</span>
         </Link>
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#E8DFC0] pb-3">
         {(['ALL', 'ACTIVE', 'COMPLETED'] as const).map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all ${
+            className={`px-3.5 py-1.5 text-xs font-medium rounded-lg border ${
               activeTab === tab
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-[#373312] text-white border-[#373312]'
+                : 'bg-white text-[#564E29] border-[#E8DFC0] hover:bg-[#FDF5CE]'
             }`}
           >
             {tab === 'ALL'
-              ? `All Orders (${orders.length})`
+              ? `All (${orders.length})`
               : tab === 'ACTIVE'
-              ? `In-Progress (${
+              ? `In Progress (${
                   orders.filter((o: any) => !['COMPLETED', 'REJECTED'].includes(o.status)).length
                 })`
               : `Completed (${
@@ -99,13 +97,13 @@ export default function CustomerOrdersPage() {
         ))}
       </div>
 
-      {/* Loading Skeletons */}
+      {/* Loading */}
       {isLoading && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="bg-white border border-slate-200 rounded-2xl p-6 h-28 animate-pulse"
+              className="bg-white border border-[#E8DFC0] rounded-xl p-5 h-24 animate-pulse"
             />
           ))}
         </div>
@@ -113,19 +111,19 @@ export default function CustomerOrdersPage() {
 
       {/* Empty State */}
       {!isLoading && filteredOrders.length === 0 && (
-        <div className="bg-white border border-slate-200 rounded-3xl p-12 text-center space-y-4">
-          <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mx-auto text-slate-400">
-            <ShoppingBag className="w-8 h-8" />
+        <div className="bg-white border border-[#E8DFC0] rounded-2xl p-10 text-center space-y-3">
+          <div className="w-12 h-12 rounded-full bg-[#FDF5CE] flex items-center justify-center mx-auto text-[#373312]">
+            <ShoppingBag className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-bold text-slate-900">No orders in this category</h3>
-          <p className="text-sm text-slate-500 max-w-sm mx-auto">
+          <h3 className="text-base font-semibold text-[#373312]">No orders here</h3>
+          <p className="text-sm text-[#766B38] max-w-sm mx-auto">
             {activeTab === 'ACTIVE'
-              ? "You don't have any active stitching orders in progress."
-              : 'You have not placed any orders yet.'}
+              ? 'You have no orders in progress right now.'
+              : 'You have not placed any orders in this section yet.'}
           </p>
           <Link
             href="/customer/orders/new"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-semibold"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#373312] hover:bg-[#29260D] text-white rounded-lg text-xs font-medium"
           >
             <PlusCircle className="w-4 h-4" />
             <span>Place an Order</span>
@@ -135,66 +133,64 @@ export default function CustomerOrdersPage() {
 
       {/* Orders List */}
       {!isLoading && filteredOrders.length > 0 && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {filteredOrders.map((order: any) => (
             <div
               key={order.id}
-              className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm hover:border-blue-300 hover:shadow-md transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+              className="bg-white border border-[#E8DFC0] rounded-xl p-5 hover:border-[#FFA33D] flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
             >
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-50 to-indigo-50 border border-blue-100 flex items-center justify-center text-blue-700 shrink-0 mt-1">
-                  <Scissors className="w-6 h-6" />
+              <div className="flex items-start gap-3.5 min-w-0">
+                <div className="w-10 h-10 rounded-lg bg-[#FDF5CE] border border-[#E8CE63]/70 flex items-center justify-center text-[#373312] shrink-0 mt-0.5">
+                  <Scissors className="w-5 h-5" />
                 </div>
 
-                <div className="space-y-1">
+                <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-slate-900">
-                      {order.orderNumber}
+                    <span className="text-xs font-semibold text-[#373312]">
+                      {formatOrderLabel(order.orderNumber)}
                     </span>
                     <StatusBadge status={order.status} size="sm" />
                   </div>
 
-                  <h3 className="text-base font-bold text-slate-800">
+                  <h3 className="text-base font-semibold text-[#373312]">
                     {order.service?.name}
-                    <span className="text-xs font-normal text-slate-500 ml-2">
-                      (Quantity: {order.quantity})
+                    <span className="text-xs font-normal text-[#766B38] ml-2">
+                      Qty: {order.quantity}
                     </span>
                   </h3>
 
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 pt-1">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#766B38]">
                     <div className="flex items-center gap-1.5">
-                      <Store className="w-3.5 h-3.5 text-slate-400" />
-                      <span className="font-medium text-slate-700">
+                      <Store className="w-3.5 h-3.5 text-[#E96A00]" />
+                      <span className="font-medium text-[#373312]">
                         {order.tailorProfile?.shopName}
                       </span>
                     </div>
-
                     <div className="flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                      <span>Target Delivery: {formatDate(order.requestedDeliveryDate)}</span>
+                      <Calendar className="w-3.5 h-3.5 text-[#E96A00]" />
+                      <span>Due: {formatDate(order.requestedDeliveryDate)}</span>
                     </div>
-
                     <div className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-slate-400" />
-                      <span>Placed on {formatDate(order.createdAt)}</span>
+                      <Clock className="w-3.5 h-3.5 text-[#E96A00]" />
+                      <span>Placed: {formatDate(order.createdAt)}</span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between md:justify-end gap-6 w-full md:w-auto pt-4 md:pt-0 border-t md:border-t-0 border-slate-100">
+              <div className="flex items-center justify-between md:justify-end gap-5 w-full md:w-auto pt-3 md:pt-0 border-t md:border-t-0 border-[#FDF5CE] shrink-0">
                 <div className="text-left md:text-right">
-                  <span className="text-xs text-slate-400 block font-medium">Total Amount</span>
-                  <span className="text-lg font-extrabold text-blue-700">
+                  <span className="text-[11px] text-[#766B38] block">Total</span>
+                  <span className="text-base font-bold text-[#373312]">
                     {formatCurrency(order.totalPrice)}
                   </span>
                 </div>
 
                 <Link
                   href={`/customer/orders/${order.id}`}
-                  className="py-2.5 px-5 bg-slate-900 hover:bg-blue-600 text-white text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 shadow-sm"
+                  className="py-2 px-4 bg-[#373312] hover:bg-[#29260D] text-white text-xs font-medium rounded-lg flex items-center gap-1.5"
                 >
-                  <span>Track & Details</span>
+                  <span>View Details</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>

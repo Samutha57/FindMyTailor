@@ -23,6 +23,15 @@ export function formatDate(dateString: string | Date): string {
   });
 }
 
+export function formatOrderLabel(orderNumber?: string | null): string {
+  if (!orderNumber) return 'Order';
+  const match = orderNumber.match(/(\d{3,6})$/);
+  if (match) return `Order #${match[1]}`;
+  const parts = orderNumber.split('-').filter(Boolean);
+  const shortCode = parts.length > 1 ? parts[parts.length - 1] : orderNumber.slice(-4);
+  return `Order #${shortCode}`;
+}
+
 export function formatDateTime(dateString: string | Date): string {
   if (!dateString) return '-';
   const d = new Date(dateString);

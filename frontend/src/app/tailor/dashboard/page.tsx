@@ -7,15 +7,12 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/lib/store';
 import { useGetTailorOrdersQuery, useGetMyTailorProfileQuery } from '@/features/api/apiSlice';
 import StatusBadge from '@/components/StatusBadge';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { formatCurrency, formatDate, formatOrderLabel } from '@/lib/utils';
 import {
-  Store,
-  Clock,
   CheckCircle2,
   AlertCircle,
   Scissors,
   ArrowRight,
-  FileText,
   ShoppingBag,
   Bell,
   Layers,
@@ -48,8 +45,7 @@ export default function TailorDashboardPage() {
     }
   }, [isInitialized, isAuthenticated, user, router]);
 
-  if (!isInitialized) return null;
-  if (!isAuthenticated || user?.role !== 'TAILOR') return null;
+  if (!isInitialized || !isAuthenticated || user?.role !== 'TAILOR') return null;
 
   const profile = profileResponse?.data || user?.tailorProfile;
 
@@ -60,131 +56,122 @@ export default function TailorDashboardPage() {
   const completedOrders = orders.filter((o: any) => o.status === 'COMPLETED');
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-6 space-y-6">
       {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-950 rounded-3xl p-8 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div className="bg-[#373312] rounded-2xl p-6 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
-          <span className="text-xs uppercase tracking-wider font-semibold text-indigo-300">
-            Tailor Workshop Workbench
+          <span className="text-[11px] uppercase tracking-wider font-medium text-[#F8DC62]">
+            Tailor Dashboard
           </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold mt-1">
-            {profile?.shopName || `${user.name}'s Studio`}
+          <h1 className="text-2xl font-bold mt-0.5">
+            {profile?.shopName || `${user.name}'s Shop`}
           </h1>
-          <p className="text-sm text-slate-300 mt-1 max-w-xl">
-            Manage incoming orders, update live stitching progress stages, and configure your
-            tailoring services.
+          <p className="text-sm text-[#E8DFC0] mt-1">
+            Review new orders, update progress stages, and manage your services.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2.5 shrink-0">
           <Link
             href="/tailor/orders"
-            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow transition-all flex items-center gap-2"
+            className="px-4 py-2 bg-[#F8DC62] text-[#373312] hover:bg-[#F1D045] font-semibold text-xs rounded-lg flex items-center gap-1.5"
           >
             <ShoppingBag className="w-4 h-4" />
             <span>Manage Orders</span>
           </Link>
           <Link
             href="/tailor/services"
-            className="px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs rounded-xl border border-white/20 transition-all flex items-center gap-2"
+            className="px-4 py-2 bg-transparent hover:bg-[#29260D] text-white font-medium text-xs rounded-lg border border-[#FFA33D] flex items-center gap-1.5"
           >
             <Scissors className="w-4 h-4" />
-            <span>Stitching Services</span>
+            <span>Services</span>
           </Link>
         </div>
       </div>
 
-      {/* Metrics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
-            <Bell className="w-6 h-6" />
+      {/* Metrics */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white border border-[#E8DFC0] rounded-xl p-4 sm:p-5 flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-lg bg-[#FDF5CE] border border-[#E8CE63]/70 flex items-center justify-center text-[#8A4E00] shrink-0">
+            <Bell className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              Incoming Orders
-            </p>
-            <p className="text-2xl font-extrabold text-slate-900 mt-0.5">
+            <p className="text-xs font-medium text-[#766B38]">New Orders</p>
+            <p className="text-2xl font-bold text-[#373312] leading-tight">
               {incomingOrders.length}
             </p>
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
-            <Layers className="w-6 h-6" />
+        <div className="bg-white border border-[#E8DFC0] rounded-xl p-4 sm:p-5 flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-lg bg-[#FDF5CE] flex items-center justify-center text-[#373312] shrink-0">
+            <Layers className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              Active Stitching
-            </p>
-            <p className="text-2xl font-extrabold text-slate-900 mt-0.5">
+            <p className="text-xs font-medium text-[#766B38]">In Progress</p>
+            <p className="text-2xl font-bold text-[#373312] leading-tight">
               {activeOrders.length}
             </p>
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
-            <CheckCircle2 className="w-6 h-6" />
+        <div className="bg-white border border-[#E8DFC0] rounded-xl p-4 sm:p-5 flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-lg bg-[#FBF0BC] flex items-center justify-center text-[#373312] shrink-0">
+            <CheckCircle2 className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              Completed
-            </p>
-            <p className="text-2xl font-extrabold text-slate-900 mt-0.5">
+            <p className="text-xs font-medium text-[#766B38]">Completed</p>
+            <p className="text-2xl font-bold text-[#373312] leading-tight">
               {completedOrders.length}
             </p>
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
-            <Scissors className="w-6 h-6" />
+        <div className="bg-white border border-[#E8DFC0] rounded-xl p-4 sm:p-5 flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-lg bg-[#FAF6E8] border border-[#E8DFC0] flex items-center justify-center text-[#564E29] shrink-0">
+            <Scissors className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              Total Managed
-            </p>
-            <p className="text-2xl font-extrabold text-slate-900 mt-0.5">{orders.length}</p>
+            <p className="text-xs font-medium text-[#766B38]">Total Orders</p>
+            <p className="text-2xl font-bold text-[#373312] leading-tight">{orders.length}</p>
           </div>
         </div>
       </div>
 
-      {/* Incoming Orders Attention Alert */}
+      {/* Attention Alert */}
       {incomingOrders.length > 0 && (
-        <div className="bg-amber-50 border border-amber-200 rounded-3xl p-6 shadow-sm space-y-3">
-          <div className="flex items-center justify-between">
+        <div className="bg-[#FDF5CE] border border-[#E8CE63] rounded-xl p-4 sm:p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700">
+              <div className="w-9 h-9 rounded-lg bg-[#F8DC62] flex items-center justify-center text-[#766B38] shrink-0">
                 <AlertCircle className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-amber-900 text-sm">
-                  {incomingOrders.length} Incoming Order(s) Awaiting Your Response
+                <h3 className="font-semibold text-[#373312] text-sm">
+                  {incomingOrders.length} new order{incomingOrders.length > 1 ? 's' : ''} waiting for your reply
                 </h3>
-                <p className="text-xs text-amber-700">
-                  Customers are waiting for you to accept and begin fabric processing.
+                <p className="text-xs text-[#766B38]">
+                  Accept or decline so customers know when work starts.
                 </p>
               </div>
             </div>
             <Link
               href="/tailor/orders?filter=incoming"
-              className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs rounded-xl shadow-sm transition-all"
+              className="px-4 py-2 bg-[#373312] hover:bg-[#29260D] text-white font-medium text-xs rounded-lg text-center shrink-0"
             >
-              Review Incoming
+              Review Orders
             </Link>
           </div>
         </div>
       )}
 
-      {/* Recent Orders Overview */}
-      <div className="space-y-4">
+      {/* Recent Orders */}
+      <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900">Recent Assigned Orders</h2>
+          <h2 className="text-lg font-bold text-[#373312]">Recent Orders</h2>
           <Link
             href="/tailor/orders"
-            className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1"
+            className="text-xs font-semibold text-[#373312] hover:underline flex items-center gap-1"
           >
             <span>View All ({orders.length})</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -192,59 +179,60 @@ export default function TailorDashboardPage() {
         </div>
 
         {isLoading ? (
-          <div className="bg-white rounded-2xl p-8 border border-slate-200 text-center animate-pulse">
-            <div className="h-4 bg-slate-200 rounded w-1/3 mx-auto" />
+          <div className="bg-white rounded-xl p-6 border border-[#E8DFC0] animate-pulse">
+            <div className="h-4 bg-[#FDF5CE] rounded w-1/3 mx-auto" />
           </div>
         ) : orders.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-3xl p-10 text-center space-y-3">
-            <Scissors className="w-10 h-10 text-slate-400 mx-auto" />
-            <h3 className="text-base font-bold text-slate-800">No orders received yet</h3>
-            <p className="text-sm text-slate-500 max-w-sm mx-auto">
-              Make sure your shop profile and stitching services are up to date so customers can
-              discover you.
+          <div className="bg-white border border-[#E8DFC0] rounded-2xl p-8 text-center space-y-3">
+            <div className="w-12 h-12 rounded-full bg-[#FDF5CE] flex items-center justify-center mx-auto text-[#373312]">
+              <Scissors className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-semibold text-[#373312]">No orders yet</h3>
+            <p className="text-sm text-[#766B38] max-w-sm mx-auto">
+              Keep your shop profile and service prices updated so customers can find you.
             </p>
-            <div className="flex justify-center gap-3 pt-2">
+            <div className="flex flex-wrap justify-center gap-2.5 pt-1">
               <Link
                 href="/tailor/services"
-                className="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold"
+                className="px-4 py-2 bg-[#373312] hover:bg-[#29260D] text-white rounded-lg text-xs font-medium"
               >
                 Add Services
               </Link>
               <Link
                 href="/tailor/profile"
-                className="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold"
+                className="px-4 py-2 bg-[#FDF5CE] hover:bg-[#E8DFC0] text-[#373312] rounded-lg text-xs font-medium"
               >
                 Edit Profile
               </Link>
             </div>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {orders.slice(0, 5).map((order: any) => (
               <div
                 key={order.id}
-                className="bg-white border border-slate-200 rounded-2xl p-5 hover:border-blue-300 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                className="bg-white border border-[#E8DFC0] rounded-xl p-4 hover:border-[#FFA33D] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
               >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-slate-900">
-                      {order.orderNumber}
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-semibold text-[#373312]">
+                      {formatOrderLabel(order.orderNumber)}
                     </span>
                     <StatusBadge status={order.status} size="sm" />
                   </div>
-                  <h4 className="font-semibold text-slate-800 text-sm">
-                    {order.service?.name} (Qty: {order.quantity}) - {formatCurrency(order.totalPrice)}
+                  <h4 className="font-semibold text-[#373312] text-sm">
+                    {order.service?.name} (Qty: {order.quantity}) — {formatCurrency(order.totalPrice)}
                   </h4>
-                  <p className="text-xs text-slate-500">
-                    Customer: <strong className="text-slate-700">{order.customer?.name}</strong>{' '}
-                    ({order.customer?.phone || 'No phone'}) • Target:{' '}
+                  <p className="text-xs text-[#766B38]">
+                    Customer: <strong className="text-[#373312]">{order.customer?.name}</strong>{' '}
+                    ({order.customer?.phone || 'No phone'}) · Due:{' '}
                     {formatDate(order.requestedDeliveryDate)}
                   </p>
                 </div>
 
                 <Link
                   href={`/tailor/orders/${order.id}`}
-                  className="py-2 px-4 bg-slate-900 hover:bg-blue-600 text-white font-semibold text-xs rounded-xl transition-all flex items-center gap-1.5 shrink-0"
+                  className="py-2 px-4 bg-[#373312] hover:bg-[#29260D] text-white font-medium text-xs rounded-lg flex items-center gap-1.5 shrink-0"
                 >
                   <span>Update Status</span>
                   <ArrowRight className="w-3.5 h-3.5" />

@@ -11,11 +11,9 @@ import {
 import { updateUserProfile } from '@/features/auth/authSlice';
 import {
   Store,
-  User,
   MapPin,
   Clock,
   Phone,
-  FileText,
   Save,
   CheckCircle2,
   AlertCircle,
@@ -27,7 +25,7 @@ export default function TailorProfileSettingsPage() {
   const dispatch = useDispatch();
   const { user, isAuthenticated } = useSelector((state: RootState) => state.auth);
 
-  const { data: profileResponse, isLoading, refetch } = useGetMyTailorProfileQuery(undefined, {
+  const { data: profileResponse, refetch } = useGetMyTailorProfileQuery(undefined, {
     skip: !isAuthenticated || user?.role !== 'TAILOR',
   });
 
@@ -78,7 +76,7 @@ export default function TailorProfileSettingsPage() {
       }).unwrap();
 
       if (response.success && response.data) {
-        setSuccessMsg('Shop profile updated successfully!');
+        setSuccessMsg('Shop profile saved.');
         if (user) {
           dispatch(
             updateUserProfile({
@@ -91,77 +89,79 @@ export default function TailorProfileSettingsPage() {
         refetch();
       }
     } catch (err: any) {
-      setErrorMsg(err?.data?.message || err?.message || 'Failed to update shop profile');
+      setErrorMsg(err?.data?.message || err?.message || 'Could not update shop profile.');
     }
   };
 
   if (!isAuthenticated || user?.role !== 'TAILOR') return null;
 
+  const inputClass =
+    'w-full px-3.5 py-2.5 bg-[#FAF6E8] border border-[#E8DFC0] rounded-lg text-sm text-[#373312] placeholder:text-[#9A8F60] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FFA33D]';
+
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-6 space-y-6">
       <div>
-        <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-          Manage Shop Profile
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#373312] tracking-tight">
+          Shop Profile
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Update your shop information, operating hours, and customer-facing bio
+        <p className="mt-1 text-sm text-[#766B38]">
+          Update your shop details, working hours, and description
         </p>
       </div>
 
       {successMsg && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm p-4 rounded-2xl flex items-center gap-3">
-          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+        <div className="bg-[#FDF5CE] border border-[#FFA33D] text-[#29260D] text-sm p-3.5 rounded-xl flex items-center gap-2.5">
+          <CheckCircle2 className="w-4 h-4 text-[#373312] shrink-0" />
           <span>{successMsg}</span>
         </div>
       )}
 
       {errorMsg && (
-        <div className="bg-rose-50 border border-rose-200 text-rose-700 text-sm p-4 rounded-2xl flex items-center gap-3">
-          <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+        <div className="bg-[#FDF2F2] border border-[#EBCACA] text-[#8B3232] text-sm p-3.5 rounded-xl flex items-center gap-2.5">
+          <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{errorMsg}</span>
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Form Inputs */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-2 bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-5"
+          className="lg:col-span-2 bg-white border border-[#E8DFC0] rounded-2xl p-6 space-y-4"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                Shop / Studio Name
+              <label className="block text-xs font-semibold text-[#373312] mb-1">
+                Shop Name
               </label>
               <input
                 type="text"
                 value={shopName}
                 onChange={(e) => setShopName(e.target.value)}
                 required
-                placeholder="Royal Heritage Bespoke Tailors"
-                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                placeholder="Royal Heritage Tailors"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                Proprietor / Master Tailor Name
+              <label className="block text-xs font-semibold text-[#373312] mb-1">
+                Owner Name
               </label>
               <input
                 type="text"
                 value={ownerName}
                 onChange={(e) => setOwnerName(e.target.value)}
                 required
-                placeholder="Master Rajesh Kumar"
-                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                placeholder="Rajesh Kumar"
+                className={inputClass}
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                Public Contact Phone
+              <label className="block text-xs font-semibold text-[#373312] mb-1">
+                Phone Number
               </label>
               <input
                 type="tel"
@@ -169,13 +169,13 @@ export default function TailorProfileSettingsPage() {
                 onChange={(e) => setContactPhone(e.target.value)}
                 required
                 placeholder="+91 98450 11223"
-                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                Operating Hours
+              <label className="block text-xs font-semibold text-[#373312] mb-1">
+                Working Hours
               </label>
               <input
                 type="text"
@@ -183,35 +183,35 @@ export default function TailorProfileSettingsPage() {
                 onChange={(e) => setWorkingHours(e.target.value)}
                 required
                 placeholder="Mon - Sat: 9:30 AM - 8:30 PM"
-                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className={inputClass}
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-              Full Workshop Address & City
+            <label className="block text-xs font-semibold text-[#373312] mb-1">
+              Shop Address
             </label>
             <input
               type="text"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               required
-              placeholder="42 Gandhi Road, Commercial Street, Central District"
-              className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="42 Gandhi Road, Commercial Street"
+              className={inputClass}
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-              Shop Bio & Tailoring Specialties
+            <label className="block text-xs font-semibold text-[#373312] mb-1">
+              About Your Shop
             </label>
             <textarea
-              rows={4}
+              rows={3}
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              placeholder="Describe your tailoring experience, craftsmanship techniques, fabric handling, and specialties..."
-              className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="Describe your experience, garments, and specialties..."
+              className={inputClass}
             />
           </div>
 
@@ -219,50 +219,50 @@ export default function TailorProfileSettingsPage() {
             <button
               type="submit"
               disabled={isSaving}
-              className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl shadow-md transition-all flex items-center gap-2"
+              className="px-5 py-2.5 bg-[#373312] hover:bg-[#29260D] text-white font-medium text-xs rounded-lg flex items-center gap-1.5"
             >
               <Save className="w-4 h-4" />
-              <span>{isSaving ? 'Saving Changes...' : 'Save Profile Changes'}</span>
+              <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
             </button>
           </div>
         </form>
 
-        {/* Live Public Preview Card */}
-        <div className="space-y-4">
-          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
-            <Eye className="w-4 h-4" />
-            <span>Public Customer Preview</span>
+        {/* Live Preview */}
+        <div className="space-y-3">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#766B38]">
+            <Eye className="w-4 h-4 text-[#373312]" />
+            <span>Customer Preview</span>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+          <div className="bg-white border border-[#E8DFC0] rounded-2xl p-5 space-y-4">
             <div className="flex items-start gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shrink-0">
-                <Store className="w-6 h-6" />
+              <div className="w-11 h-11 rounded-xl bg-[#373312] flex items-center justify-center text-[#F8DC62] shrink-0">
+                <Store className="w-5 h-5" />
               </div>
-              <div>
-                <h3 className="font-bold text-slate-900 text-base leading-tight">
+              <div className="min-w-0">
+                <h3 className="font-bold text-[#373312] text-base leading-tight">
                   {shopName || 'Your Shop Name'}
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Proprietor: <span className="text-slate-700">{ownerName || user.name}</span>
+                <p className="text-xs text-[#766B38] mt-0.5">
+                  Owner: <span className="text-[#373312] font-medium">{ownerName || user.name}</span>
                 </p>
               </div>
             </div>
 
-            {bio && <p className="text-xs text-slate-600 leading-relaxed italic">"{bio}"</p>}
+            {bio && <p className="text-xs text-[#564E29] leading-relaxed">{bio}</p>}
 
-            <div className="space-y-2 text-xs text-slate-600 pt-3 border-t border-slate-100">
+            <div className="space-y-2 text-xs text-[#564E29] pt-3 border-t border-[#FDF5CE]">
               <div className="flex items-start gap-2">
-                <MapPin className="w-3.5 h-3.5 text-indigo-500 shrink-0 mt-0.5" />
-                <span className="line-clamp-2">{address || 'No address specified'}</span>
+                <MapPin className="w-3.5 h-3.5 text-[#E96A00] shrink-0 mt-0.5" />
+                <span className="line-clamp-2">{address || 'Address not set'}</span>
               </div>
               <div className="flex items-center gap-2">
-                <Clock className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                <span>{workingHours || 'Working hours not set'}</span>
+                <Clock className="w-3.5 h-3.5 text-[#E96A00] shrink-0" />
+                <span>{workingHours || 'Hours not set'}</span>
               </div>
               <div className="flex items-center gap-2">
-                <Phone className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                <span>{contactPhone || 'Contact phone not set'}</span>
+                <Phone className="w-3.5 h-3.5 text-[#E96A00] shrink-0" />
+                <span>{contactPhone || 'Phone not set'}</span>
               </div>
             </div>
           </div>

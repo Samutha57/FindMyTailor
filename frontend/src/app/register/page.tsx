@@ -9,18 +9,7 @@ import { z } from 'zod';
 import { useDispatch } from 'react-redux';
 import { setCredentials } from '@/features/auth/authSlice';
 import { useRegisterMutation } from '@/features/api/apiSlice';
-import {
-  Scissors,
-  User,
-  Store,
-  Lock,
-  Mail,
-  Phone,
-  MapPin,
-  Clock,
-  AlertCircle,
-  ArrowRight,
-} from 'lucide-react';
+import { Scissors, User, Store, AlertCircle, ArrowRight } from 'lucide-react';
 
 const registerSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
@@ -88,52 +77,57 @@ function RegisterContent() {
     }
   };
 
+  const inputClass = (hasError?: boolean) =>
+    `w-full px-3.5 py-2.5 text-sm bg-[#FAF6E8] border rounded-lg text-[#373312] placeholder:text-[#9A8F60] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FFA33D] focus:border-[#373312] ${
+      hasError ? 'border-[#D98888]' : 'border-[#E8DFC0]'
+    }`;
+
   return (
-    <div className="min-h-[85vh] flex items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
-      <div className="max-w-xl w-full space-y-8 bg-white border border-slate-200 p-8 sm:p-10 rounded-3xl shadow-xl shadow-slate-200/50">
+    <div className="min-h-[calc(100vh-10rem)] flex items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
+      <div className="max-w-xl w-full space-y-6 bg-white border border-[#E8DFC0] p-7 sm:p-8 rounded-2xl">
         <div className="text-center">
-          <div className="mx-auto w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20 mb-4">
-            <Scissors className="w-6 h-6" />
+          <div className="mx-auto w-11 h-11 rounded-xl bg-[#373312] flex items-center justify-center text-[#F8DC62] mb-3.5">
+            <Scissors className="w-5 h-5" />
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-2xl font-bold text-[#373312] tracking-tight">
             Create Your Account
           </h2>
-          <p className="mt-2 text-sm text-slate-600">
-            Join FindMyTailor as a customer or register your tailoring shop
+          <p className="mt-1 text-sm text-[#766B38]">
+            Sign up as a customer or register your tailoring shop
           </p>
         </div>
 
         {/* Role Selector Tabs */}
-        <div className="grid grid-cols-2 p-1.5 bg-slate-100 rounded-2xl">
+        <div className="grid grid-cols-2 p-1 bg-[#FDF5CE] border border-[#E8DFC0] rounded-xl gap-1">
           <button
             type="button"
             onClick={() => handleRoleChange('CUSTOMER')}
-            className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all ${
+            className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-medium ${
               selectedRole === 'CUSTOMER'
-                ? 'bg-white text-blue-700 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-[#373312] border border-[#E8DFC0]'
+                : 'text-[#766B38] hover:text-[#373312]'
             }`}
           >
             <User className="w-4 h-4" />
-            <span>I am a Customer</span>
+            <span>Customer</span>
           </button>
           <button
             type="button"
             onClick={() => handleRoleChange('TAILOR')}
-            className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all ${
+            className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-medium ${
               selectedRole === 'TAILOR'
-                ? 'bg-white text-indigo-700 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#F8DC62] text-[#373312] border border-[#E8CE63]'
+                : 'text-[#766B38] hover:text-[#373312]'
             }`}
           >
             <Store className="w-4 h-4" />
-            <span>I am a Tailor</span>
+            <span>Tailor</span>
           </button>
         </div>
 
         {serverError && (
-          <div className="bg-rose-50 border border-rose-200 text-rose-700 text-sm p-4 rounded-xl flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 shrink-0 text-rose-600 mt-0.5" />
+          <div className="bg-[#FDF2F2] border border-[#EBCACA] text-[#8B3232] text-sm p-3.5 rounded-xl flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{serverError}</span>
           </div>
         )}
@@ -143,139 +137,132 @@ function RegisterContent() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-[#373312] mb-1">
                 Full Name
               </label>
               <input
                 type="text"
                 {...register('name')}
                 placeholder="Priya Sharma"
-                className={`w-full px-3.5 py-2.5 text-sm bg-slate-50/50 border rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all ${
-                  errors.name ? 'border-rose-300' : 'border-slate-200'
-                }`}
+                className={inputClass(!!errors.name)}
               />
-              {errors.name && <p className="mt-1 text-xs text-rose-600">{errors.name.message}</p>}
+              {errors.name && <p className="mt-1 text-xs text-[#8B3232]">{errors.name.message}</p>}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-[#373312] mb-1">
                 Phone Number
               </label>
-              <div className="relative">
-                <input
-                  type="tel"
-                  {...register('phone')}
-                  placeholder="+91 98765 43210"
-                  className={`w-full px-3.5 py-2.5 text-sm bg-slate-50/50 border rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all ${
-                    errors.phone ? 'border-rose-300' : 'border-slate-200'
-                  }`}
-                />
-              </div>
-              {errors.phone && <p className="mt-1 text-xs text-rose-600">{errors.phone.message}</p>}
+              <input
+                type="tel"
+                {...register('phone')}
+                placeholder="+91 98765 43210"
+                className={inputClass(!!errors.phone)}
+              />
+              {errors.phone && (
+                <p className="mt-1 text-xs text-[#8B3232]">{errors.phone.message}</p>
+              )}
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-[#373312] mb-1">
                 Email Address
               </label>
               <input
                 type="email"
                 {...register('email')}
                 placeholder="name@example.com"
-                className={`w-full px-3.5 py-2.5 text-sm bg-slate-50/50 border rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all ${
-                  errors.email ? 'border-rose-300' : 'border-slate-200'
-                }`}
+                className={inputClass(!!errors.email)}
               />
-              {errors.email && <p className="mt-1 text-xs text-rose-600">{errors.email.message}</p>}
+              {errors.email && (
+                <p className="mt-1 text-xs text-[#8B3232]">{errors.email.message}</p>
+              )}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Password (min. 6 chars)
+              <label className="block text-xs font-semibold text-[#373312] mb-1">
+                Password (min. 6 characters)
               </label>
               <input
                 type="password"
                 {...register('password')}
-                placeholder="••••••••"
-                className={`w-full px-3.5 py-2.5 text-sm bg-slate-50/50 border rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all ${
-                  errors.password ? 'border-rose-300' : 'border-slate-200'
-                }`}
+                placeholder="Create a password"
+                className={inputClass(!!errors.password)}
               />
               {errors.password && (
-                <p className="mt-1 text-xs text-rose-600">{errors.password.message}</p>
+                <p className="mt-1 text-xs text-[#8B3232]">{errors.password.message}</p>
               )}
             </div>
           </div>
 
-          {/* Tailor Specific Fields */}
           {selectedRole === 'TAILOR' && (
-            <div className="pt-4 border-t border-slate-200 space-y-4">
-              <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Store className="w-4 h-4 text-indigo-600" />
-                <span>Tailor Shop Details</span>
+            <div className="pt-4 border-t border-[#E8DFC0] space-y-4">
+              <h4 className="text-sm font-semibold text-[#373312] flex items-center gap-2">
+                <Store className="w-4 h-4 text-[#373312]" />
+                <span>Shop Details</span>
               </h4>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                    Shop / Studio Name
+                  <label className="block text-xs font-semibold text-[#373312] mb-1">
+                    Shop Name
                   </label>
                   <input
                     type="text"
                     {...register('shopName')}
-                    placeholder="e.g. Master Rajesh Tailoring"
-                    className="w-full px-3.5 py-2.5 text-sm bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    placeholder="e.g. Rajesh Tailoring"
+                    className={inputClass()}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                    Shop Contact Phone
+                  <label className="block text-xs font-semibold text-[#373312] mb-1">
+                    Shop Phone
                   </label>
                   <input
                     type="tel"
                     {...register('contactPhone')}
                     placeholder="+91 98450 11223"
-                    className="w-full px-3.5 py-2.5 text-sm bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className={inputClass()}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                  Shop Address & Location
+                <label className="block text-xs font-semibold text-[#373312] mb-1">
+                  Shop Address
                 </label>
                 <input
                   type="text"
                   {...register('address')}
                   placeholder="e.g. 42 Gandhi Road, Commercial Street"
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className={inputClass()}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-[#373312] mb-1">
                   Working Hours
                 </label>
                 <input
                   type="text"
                   {...register('workingHours')}
                   placeholder="e.g. Mon - Sat: 9:30 AM - 8:30 PM"
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className={inputClass()}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                  Shop Bio / Specialties
+                <label className="block text-xs font-semibold text-[#373312] mb-1">
+                  About Your Shop
                 </label>
                 <textarea
                   {...register('bio')}
                   rows={2}
-                  placeholder="e.g. Specializing in bespoke formal shirts, suits, and designer blouses..."
-                  className="w-full px-3.5 py-2 text-sm bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  placeholder="Mention the garments and alterations you specialize in..."
+                  className={inputClass()}
                 />
               </div>
             </div>
@@ -284,26 +271,22 @@ function RegisterContent() {
           <button
             type="submit"
             disabled={isLoading}
-            className={`w-full flex items-center justify-center gap-2 py-3.5 px-4 text-white font-semibold text-sm rounded-xl shadow-md transition-all ${
-              selectedRole === 'TAILOR'
-                ? 'bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300'
-                : 'bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300'
-            }`}
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-[#373312] hover:bg-[#29260D] disabled:bg-[#FFA33D] text-white font-medium text-sm rounded-lg"
           >
             {isLoading ? (
-              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
             ) : (
               <>
-                <span>Complete Registration</span>
+                <span>Create Account</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}
           </button>
         </form>
 
-        <div className="text-center text-sm text-slate-600">
+        <div className="text-center text-sm text-[#766B38]">
           Already have an account?{' '}
-          <Link href="/login" className="font-semibold text-blue-600 hover:text-blue-700">
+          <Link href="/login" className="font-semibold text-[#373312] hover:underline">
             Sign In
           </Link>
         </div>
@@ -316,8 +299,8 @@ export default function RegisterPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[85vh] flex items-center justify-center text-slate-500 text-sm">
-          Loading registration...
+        <div className="min-h-[60vh] flex items-center justify-center text-[#766B38] text-sm">
+          Loading...
         </div>
       }
     >
@@ -325,4 +308,3 @@ export default function RegisterPage() {
     </Suspense>
   );
 }
-
