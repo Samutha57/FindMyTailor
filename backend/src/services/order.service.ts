@@ -1,5 +1,5 @@
 import prisma from '../config/db';
-import { OrderStatus } from '@prisma/client';
+import { OrderStatus, Prisma } from '@prisma/client';
 
 export interface CreateOrderDTO {
   tailorProfileId: string;
@@ -247,7 +247,7 @@ export class OrderService {
     this.validateStatusTransition(currentStatus, newStatus);
 
     // Update order status and record in history within a transaction
-    const updatedOrder = await prisma.$transaction(async (tx) => {
+    const updatedOrder = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       const updated = await tx.order.update({
         where: { id: orderId },
         data: {
