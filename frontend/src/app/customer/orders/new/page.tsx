@@ -28,7 +28,7 @@ function NewOrderContent() {
   const initialTailorId = searchParams.get('tailorId') || '';
   const initialServiceId = searchParams.get('serviceId') || '';
 
-  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
+  const { isAuthenticated, isInitialized, user } = useSelector((state: RootState) => state.auth);
 
   const [selectedTailorId, setSelectedTailorId] = useState(initialTailorId);
   const [selectedServiceId, setSelectedServiceId] = useState(initialServiceId);
@@ -38,13 +38,21 @@ function NewOrderContent() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const { data: tailorsResponse, isLoading: loadingTailors } = useGetTailorsQuery();
-  const tailors = tailorsResponse?.data || [];
+  const tailors = Array.isArray(tailorsResponse)
+    ? tailorsResponse
+    : Array.isArray(tailorsResponse?.data)
+    ? tailorsResponse.data
+    : [];
 
   const { data: servicesResponse, isLoading: loadingServices } = useGetTailorServicesQuery(
     selectedTailorId,
     { skip: !selectedTailorId }
   );
-  const services = servicesResponse?.data || [];
+  const services = Array.isArray(servicesResponse)
+    ? servicesResponse
+    : Array.isArray(servicesResponse?.data)
+    ? servicesResponse.data
+    : [];
 
   const [createOrder, { isLoading: isSubmitting }] = useCreateOrderMutation();
 
@@ -77,10 +85,13 @@ function NewOrderContent() {
   }, [selectedService, deliveryDate]);
 
   useEffect(() => {
+    if (!isInitialized) return;
     if (!isAuthenticated) {
       router.push('/login');
+    } else if (user?.role === 'TAILOR') {
+      router.push('/tailor/dashboard');
     }
-  }, [isAuthenticated, router]);
+  }, [isInitialized, isAuthenticated, user, router]);
 
   const totalPrice = (selectedService?.price || 0) * quantity;
 
@@ -119,12 +130,15 @@ function NewOrderContent() {
       }
     } catch (err: any) {
       setErrorMsg(
-        err?.data?.message || err?.message || 'Could not place your order. Please try again.'
+        err?.data?.errors?.[0]?.message ||
+          err?.data?.message ||
+          err?.message ||
+          'Could not place your order. Please try again.'
       );
     }
   };
 
-  if (!isAuthenticated) return null;
+  if (!isInitialized || !isAuthenticated || user?.role === 'TAILOR') return null;
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-6 space-y-6">

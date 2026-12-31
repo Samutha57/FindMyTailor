@@ -5,11 +5,17 @@ const API_BASE_URL =
 
 export const apiSlice = createApi({
   reducerPath: 'api',
+  refetchOnMountOrArgChange: true,
+  refetchOnReconnect: true,
   baseQuery: fetchBaseQuery({
     baseUrl: API_BASE_URL,
-    prepareHeaders: (headers) => {
+    prepareHeaders: (headers, { endpoint }) => {
       if (typeof window !== 'undefined') {
-        const token = localStorage.getItem('fmt_token');
+        const isAdminEndpoint =
+          endpoint === 'getAdminOverview' || endpoint.startsWith('admin');
+        const token = isAdminEndpoint
+          ? localStorage.getItem('fmt_admin_token')
+          : localStorage.getItem('fmt_token');
         if (token) {
           headers.set('Authorization', `Bearer ${token}`);
         }
@@ -17,7 +23,7 @@ export const apiSlice = createApi({
       return headers;
     },
   }),
-  tagTypes: ['User', 'Tailor', 'Service', 'Order'],
+  tagTypes: ['User', 'Tailor', 'Service', 'Order', 'Admin'],
   endpoints: (builder) => ({
     // Auth endpoints
     login: builder.mutation<any, any>({
@@ -34,7 +40,7 @@ export const apiSlice = createApi({
         method: 'POST',
         body: userData,
       }),
-      invalidatesTags: ['User'],
+      invalidatesTags: ['User', 'Tailor'],
     }),
     getMe: builder.query<any, void>({
       query: () => '/auth/me',
@@ -134,7 +140,64 @@ export const apiSlice = createApi({
         method: 'PATCH',
         body: { status, note },
       }),
-      invalidatesTags: ['Order'],
+      invalidatesTags: ['Order', 'Admin'],
+    }),
+
+    // Admin management endpoints
+    adminLogin: builder.mutation<any, { email: string; password: string }>({
+      query: (credentials) => ({
+        url: '/admin/login',
+        method: 'POST',
+        body: credentials,
+      }),
+    }),
+    getAdminOverview: builder.query<any, void>({
+      query: () => '/admin/overview',
+      providesTags: ['Admin'],
+    }),
+    adminCreateTailor: builder.mutation<any, any>({
+      query: (data) => ({
+        url: '/admin/tailors',
+        method: 'POST',
+        body: data,
+      }),
+      invalidatesTags: ['Admin', 'Tailor', 'User'],
+    }),
+    adminUpdateTailor: builder.mutation<any, { id: string; data: any }>({
+      query: ({ id, data }) => ({
+        url: `/admin/tailors/${id}`,
+        method: 'PUT',
+        body: data,
+      }),
+      invalidatesTags: ['Admin', 'Tailor'],
+    }),
+    adminDeleteTailor: builder.mutation<any, { id: string; cascade?: boolean }>({
+      query: ({ id, cascade }) => ({
+        url: `/admin/tailors/${id}${cascade ? '?cascade=true' : ''}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Admin', 'Tailor', 'Service', 'Order', 'User'],
+    }),
+    adminDeleteService: builder.mutation<any, { id: string; cascade?: boolean }>({
+      query: ({ id, cascade }) => ({
+        url: `/admin/services/${id}${cascade ? '?cascade=true' : ''}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Admin', 'Service', 'Tailor', 'Order'],
+    }),
+    adminDeleteOrder: builder.mutation<any, string>({
+      query: (id) => ({
+        url: `/admin/orders/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Admin', 'Order'],
+    }),
+    adminDeleteUser: builder.mutation<any, { id: string; cascade?: boolean }>({
+      query: ({ id, cascade }) => ({
+        url: `/admin/users/${id}${cascade ? '?cascade=true' : ''}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Admin', 'User', 'Tailor', 'Service', 'Order'],
     }),
   }),
 });
@@ -157,4 +220,12 @@ export const {
   useGetTailorOrdersQuery,
   useGetOrderByIdQuery,
   useUpdateOrderStatusMutation,
+  useAdminLoginMutation,
+  useGetAdminOverviewQuery,
+  useAdminCreateTailorMutation,
+  useAdminUpdateTailorMutation,
+  useAdminDeleteTailorMutation,
+  useAdminDeleteServiceMutation,
+  useAdminDeleteOrderMutation,
+  useAdminDeleteUserMutation,
 } = apiSlice;

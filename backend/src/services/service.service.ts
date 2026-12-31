@@ -102,19 +102,14 @@ export class ServiceService {
       throw new Error('Unauthorized: You can only delete your own services');
     }
 
-    // Check if there are active orders for this service
-    const activeOrders = await prisma.order.count({
-      where: {
-        serviceId,
-        status: {
-          notIn: ['COMPLETED', 'REJECTED'],
-        },
-      },
+    // Check if any orders reference this service (Order.service has onDelete: Restrict)
+    const totalOrders = await prisma.order.count({
+      where: { serviceId },
     });
 
-    if (activeOrders > 0) {
+    if (totalOrders > 0) {
       throw new Error(
-        `Cannot delete service because it currently has ${activeOrders} active order(s).`
+        `Cannot delete service because it is referenced by ${totalOrders} existing order(s).`
       );
     }
 

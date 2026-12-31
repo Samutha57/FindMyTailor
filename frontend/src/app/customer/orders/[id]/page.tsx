@@ -23,13 +23,21 @@ import {
 export default function OrderTrackingDetailPage() {
   const params = useParams();
   const orderId = params.id as string;
-  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
+  const { isAuthenticated, isInitialized } = useSelector((state: RootState) => state.auth);
 
   const { data: response, isLoading, isError, refetch } = useGetOrderByIdQuery(orderId, {
     skip: !isAuthenticated || !orderId,
   });
 
   const order = response?.data || response;
+
+  if (!isInitialized) {
+    return (
+      <div className="max-w-md mx-auto py-16 text-center text-sm text-[#766B38]">
+        Loading order tracking...
+      </div>
+    );
+  }
 
   if (!isAuthenticated) {
     return (

@@ -52,7 +52,11 @@ export default function LoginPage() {
       }
     } catch (err: any) {
       setServerError(
-        err?.data?.message || err?.message || 'Invalid email or password. Please try again.'
+        err?.data?.errors?.[0]?.message ||
+          err?.data?.message ||
+          err?.error ||
+          err?.message ||
+          'Invalid email or password. Please try again.'
       );
     }
   };

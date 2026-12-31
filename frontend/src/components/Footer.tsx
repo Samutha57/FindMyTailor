@@ -1,8 +1,16 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Scissors } from 'lucide-react';
 
 export default function Footer() {
+  const pathname = usePathname();
+  if (pathname?.startsWith('/admin')) {
+    return null;
+  }
+
   return (
     <footer className="bg-[#FDF5CE] text-[#564E29] border-t border-[#E8DFC0] mt-auto">
       <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-8">

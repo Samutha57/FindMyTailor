@@ -77,18 +77,18 @@ export default function HomePage() {
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-[#766B38]">
             <span className="font-medium text-[#373312]">Popular:</span>
             {[
-              'Shirt Stitching',
-              'Designer Blouse',
-              'Trouser Fitting',
-              'Churidar Suits',
-              'Alterations',
+              { label: 'Shirt Stitching', query: 'Shirt' },
+              { label: 'Designer Blouse', query: 'Blouse' },
+              { label: 'Pant & Trousers', query: 'Pant' },
+              { label: 'Churidar Suits', query: 'Churidar' },
+              { label: 'Alterations', query: 'Alteration' },
             ].map((item) => (
               <Link
-                key={item}
-                href={`/tailors?service=${encodeURIComponent(item)}`}
+                key={item.label}
+                href={`/tailors?service=${encodeURIComponent(item.query)}`}
                 className="px-3 py-1 bg-white hover:bg-[#FDF5CE] border border-[#E8DFC0] rounded-full text-[#373312]"
               >
-                {item}
+                {item.label}
               </Link>
             ))}
           </div>

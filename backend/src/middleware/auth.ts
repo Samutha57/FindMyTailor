@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { verifyToken, TokenPayload } from '../config/jwt';
+import { verifyToken, verifyAdminToken, TokenPayload } from '../config/jwt';
 import prisma from '../config/db';
 
 export interface AuthenticatedUser extends TokenPayload {
@@ -66,4 +66,24 @@ export const requireRole = (roles: Array<'CUSTOMER' | 'TAILOR'>) => {
 
     next();
   };
+};
+
+export const requireAdmin = (req: Request, res: Response, next: NextFunction): void => {
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      res.status(401).json({ success: false, message: 'Admin authentication required.' });
+      return;
+    }
+
+    const token = authHeader.split(' ')[1];
+    verifyAdminToken(token);
+    next();
+  } catch (error: any) {
+    res.status(401).json({
+      success: false,
+      message: 'Invalid or expired admin session',
+      error: error.message,
+    });
+  }
 };

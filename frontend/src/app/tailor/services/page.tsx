@@ -33,7 +33,7 @@ const COMMON_PRESETS = [
 
 export default function TailorServicesPage() {
   const router = useRouter();
-  const { user, isAuthenticated } = useSelector((state: RootState) => state.auth);
+  const { user, isAuthenticated, isInitialized } = useSelector((state: RootState) => state.auth);
 
   const { data: profileResponse, isLoading, refetch } = useGetMyTailorProfileQuery(undefined, {
     skip: !isAuthenticated || user?.role !== 'TAILOR',
@@ -52,12 +52,13 @@ export default function TailorServicesPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!isInitialized) return;
     if (!isAuthenticated) {
       router.push('/login');
     } else if (user?.role !== 'TAILOR') {
       router.push('/customer/dashboard');
     }
-  }, [isAuthenticated, user, router]);
+  }, [isInitialized, isAuthenticated, user, router]);
 
   const profile = profileResponse?.data;
   const services = profile?.services || [];
@@ -96,16 +97,23 @@ export default function TailorServicesPage() {
     const numPrice = Number(price);
     const numDays = Number(estimatedDays);
 
-    if (!serviceName.trim()) {
-      setErrorMsg('Service name is required');
+    const trimmedName = serviceName.trim();
+    const finalDesc = description.trim() || `${trimmedName} custom tailoring`;
+
+    if (trimmedName.length < 2) {
+      setErrorMsg('Service name must be at least 2 characters');
+      return;
+    }
+    if (finalDesc.length < 5) {
+      setErrorMsg('Description must be at least 5 characters');
       return;
     }
     if (isNaN(numPrice) || numPrice <= 0) {
       setErrorMsg('Price must be greater than 0');
       return;
     }
-    if (isNaN(numDays) || numDays <= 0) {
-      setErrorMsg('Estimated days must be at least 1');
+    if (isNaN(numDays) || numDays < 1 || !Number.isInteger(numDays)) {
+      setErrorMsg('Estimated days must be a whole number of at least 1');
       return;
     }
 
@@ -114,16 +122,16 @@ export default function TailorServicesPage() {
         await updateService({
           id: editingServiceId,
           data: {
-            name: serviceName.trim(),
-            description: description.trim(),
+            name: trimmedName,
+            description: finalDesc,
             price: numPrice,
             estimatedDays: numDays,
           },
         }).unwrap();
       } else {
         await createService({
-          name: serviceName.trim(),
-          description: description.trim() || `${serviceName.trim()} custom tailoring`,
+          name: trimmedName,
+          description: finalDesc,
           price: numPrice,
           estimatedDays: numDays,
         }).unwrap();
@@ -132,7 +140,9 @@ export default function TailorServicesPage() {
       setModalOpen(false);
       refetch();
     } catch (err: any) {
-      setErrorMsg(err?.data?.message || err?.message || 'Could not save service');
+      setErrorMsg(
+        err?.data?.errors?.[0]?.message || err?.data?.message || err?.message || 'Could not save service'
+      );
     }
   };
 
@@ -147,7 +157,7 @@ export default function TailorServicesPage() {
     }
   };
 
-  if (!isAuthenticated || user?.role !== 'TAILOR') return null;
+  if (!isInitialized || !isAuthenticated || user?.role !== 'TAILOR') return null;
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-6 space-y-6">

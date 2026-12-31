@@ -5,7 +5,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/lib/store';
-import { useGetTailorOrdersQuery, useGetMyTailorProfileQuery } from '@/features/api/apiSlice';
+import {
+  useGetTailorOrdersQuery,
+  useGetMyTailorProfileQuery,
+  useUpdateOrderStatusMutation,
+} from '@/features/api/apiSlice';
 import StatusBadge from '@/components/StatusBadge';
 import { formatCurrency, formatDate, formatOrderLabel } from '@/lib/utils';
 import {
@@ -16,6 +20,11 @@ import {
   ShoppingBag,
   Bell,
   Layers,
+  MapPin,
+  Clock,
+  Phone,
+  IndianRupee,
+  ExternalLink,
 } from 'lucide-react';
 
 export default function TailorDashboardPage() {
@@ -25,9 +34,10 @@ export default function TailorDashboardPage() {
   const { data: profileResponse } = useGetMyTailorProfileQuery(undefined, {
     skip: !isAuthenticated || user?.role !== 'TAILOR',
   });
-  const { data: ordersResponse, isLoading } = useGetTailorOrdersQuery(undefined, {
+  const { data: ordersResponse, isLoading, refetch } = useGetTailorOrdersQuery(undefined, {
     skip: !isAuthenticated || user?.role !== 'TAILOR',
   });
+  const [updateOrderStatus, { isLoading: isUpdating }] = useUpdateOrderStatusMutation();
 
   const orders: any[] = Array.isArray(ordersResponse)
     ? ordersResponse
@@ -54,6 +64,24 @@ export default function TailorDashboardPage() {
     (o: any) => !['ORDER_PLACED', 'COMPLETED', 'REJECTED'].includes(o.status)
   );
   const completedOrders = orders.filter((o: any) => o.status === 'COMPLETED');
+  const completedRevenue = completedOrders.reduce(
+    (sum: number, o: any) => sum + (Number(o.totalPrice) || 0),
+    0
+  );
+  const serviceCount = profile?.services?.length ?? 0;
+
+  const handleQuickAccept = async (orderId: string) => {
+    try {
+      await updateOrderStatus({
+        orderId,
+        status: 'ACCEPTED',
+        note: 'Order confirmed and accepted from dashboard',
+      }).unwrap();
+      refetch();
+    } catch (err: any) {
+      alert(err?.data?.message || 'Failed to accept order');
+    }
+  };
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-6 space-y-6">
@@ -84,10 +112,37 @@ export default function TailorDashboardPage() {
             className="px-4 py-2 bg-transparent hover:bg-[#29260D] text-white font-medium text-xs rounded-lg border border-[#FFA33D] flex items-center gap-1.5"
           >
             <Scissors className="w-4 h-4" />
-            <span>Services</span>
+            <span>Services ({serviceCount})</span>
           </Link>
         </div>
       </div>
+
+      {/* Shop Quick Info */}
+      {profile && (
+        <div className="bg-white border border-[#E8DFC0] rounded-xl px-4 py-3 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 text-xs text-[#564E29]">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+            <span className="flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-[#373312]" />
+              <span>{profile.address}</span>
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#373312]" />
+              <span>{profile.workingHours}</span>
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Phone className="w-3.5 h-3.5 text-[#373312]" />
+              <span>{profile.contactPhone}</span>
+            </span>
+          </div>
+          <Link
+            href={`/tailors/${profile.id}`}
+            className="font-semibold text-[#373312] hover:underline flex items-center gap-1 shrink-0"
+          >
+            <span>Public Shop Page</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      )}
 
       {/* Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -129,11 +184,13 @@ export default function TailorDashboardPage() {
 
         <div className="bg-white border border-[#E8DFC0] rounded-xl p-4 sm:p-5 flex items-center gap-3.5">
           <div className="w-10 h-10 rounded-lg bg-[#FAF6E8] border border-[#E8DFC0] flex items-center justify-center text-[#564E29] shrink-0">
-            <Scissors className="w-5 h-5" />
+            <IndianRupee className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-medium text-[#766B38]">Total Orders</p>
-            <p className="text-2xl font-bold text-[#373312] leading-tight">{orders.length}</p>
+            <p className="text-xs font-medium text-[#766B38]">Completed Revenue</p>
+            <p className="text-2xl font-bold text-[#373312] leading-tight">
+              {formatCurrency(completedRevenue)}
+            </p>
           </div>
         </div>
       </div>
@@ -230,13 +287,25 @@ export default function TailorDashboardPage() {
                   </p>
                 </div>
 
-                <Link
-                  href={`/tailor/orders/${order.id}`}
-                  className="py-2 px-4 bg-[#373312] hover:bg-[#29260D] text-white font-medium text-xs rounded-lg flex items-center gap-1.5 shrink-0"
-                >
-                  <span>Update Status</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+                <div className="flex items-center gap-2 shrink-0">
+                  {order.status === 'ORDER_PLACED' && (
+                    <button
+                      onClick={() => handleQuickAccept(order.id)}
+                      disabled={isUpdating}
+                      className="py-2 px-3.5 bg-[#F8DC62] hover:bg-[#F1D045] text-[#373312] font-semibold text-xs rounded-lg flex items-center gap-1.5"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>Quick Accept</span>
+                    </button>
+                  )}
+                  <Link
+                    href={`/tailor/orders/${order.id}`}
+                    className="py-2 px-4 bg-[#373312] hover:bg-[#29260D] text-white font-medium text-xs rounded-lg flex items-center gap-1.5"
+                  >
+                    <span>Update Status</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
               </div>
             ))}
           </div>

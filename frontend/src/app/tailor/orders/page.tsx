@@ -32,6 +32,10 @@ function TailorOrdersContent() {
   const [rejectModalOrder, setRejectModalOrder] = useState<any | null>(null);
   const [rejectReason, setRejectReason] = useState('');
 
+  useEffect(() => {
+    setActiveFilter(filterParam);
+  }, [filterParam]);
+
   const { data: response, isLoading, refetch } = useGetTailorOrdersQuery(
     activeFilter === 'all' ? undefined : { filter: activeFilter },
     {

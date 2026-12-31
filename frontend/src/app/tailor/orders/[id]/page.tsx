@@ -27,7 +27,7 @@ import {
 export default function TailorOrderDetailPage() {
   const params = useParams();
   const orderId = params.id as string;
-  const { user, isAuthenticated } = useSelector((state: RootState) => state.auth);
+  const { user, isAuthenticated, isInitialized } = useSelector((state: RootState) => state.auth);
 
   const [selectedNextStatus, setSelectedNextStatus] = useState<string>('');
   const [updateNote, setUpdateNote] = useState('');
@@ -41,6 +41,14 @@ export default function TailorOrderDetailPage() {
   const [updateOrderStatus, { isLoading: isUpdating }] = useUpdateOrderStatusMutation();
 
   const order = response?.data || response;
+
+  if (!isInitialized) {
+    return (
+      <div className="max-w-md mx-auto py-16 text-center text-sm text-[#766B38]">
+        Loading order workbench...
+      </div>
+    );
+  }
 
   if (!isAuthenticated || user?.role !== 'TAILOR') {
     return (

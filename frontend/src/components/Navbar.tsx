@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '@/lib/store';
 import { logout } from '@/features/auth/authSlice';
+import { apiSlice } from '@/features/api/apiSlice';
 import {
   Scissors,
   User,
@@ -28,8 +29,13 @@ export default function Navbar() {
 
   const handleLogout = () => {
     dispatch(logout());
+    dispatch(apiSlice.util.resetApiState());
     router.push('/login');
   };
+
+  if (pathname?.startsWith('/admin')) {
+    return null;
+  }
 
   const isActive = (path: string) => pathname === path;
 

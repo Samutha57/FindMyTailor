@@ -10,12 +10,31 @@ export interface TokenPayload {
   tailorProfileId?: string;
 }
 
+export interface AdminTokenPayload {
+  email: string;
+  isAdmin: true;
+}
+
 export const signToken = (payload: TokenPayload): string => {
-  return jwt.sign(payload, JWT_SECRET, {
-    expiresIn: JWT_EXPIRES_IN as any,
+  return jwt.sign(payload, process.env.JWT_SECRET || JWT_SECRET, {
+    expiresIn: (process.env.JWT_EXPIRES_IN || JWT_EXPIRES_IN) as any,
   });
 };
 
 export const verifyToken = (token: string): TokenPayload => {
-  return jwt.verify(token, JWT_SECRET) as TokenPayload;
+  return jwt.verify(token, process.env.JWT_SECRET || JWT_SECRET) as TokenPayload;
+};
+
+export const signAdminToken = (email: string): string => {
+  return jwt.sign({ email, isAdmin: true } as AdminTokenPayload, process.env.JWT_SECRET || JWT_SECRET, {
+    expiresIn: '12h',
+  });
+};
+
+export const verifyAdminToken = (token: string): AdminTokenPayload => {
+  const decoded = jwt.verify(token, process.env.JWT_SECRET || JWT_SECRET) as Partial<AdminTokenPayload>;
+  if (!decoded || decoded.isAdmin !== true) {
+    throw new Error('Invalid admin token');
+  }
+  return decoded as AdminTokenPayload;
 };

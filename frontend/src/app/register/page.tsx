@@ -72,7 +72,11 @@ function RegisterContent() {
       }
     } catch (err: any) {
       setServerError(
-        err?.data?.message || err?.message || 'Registration failed. Please check your information.'
+        err?.data?.errors?.[0]?.message ||
+          err?.data?.message ||
+          err?.error ||
+          err?.message ||
+          'Registration failed. Please check your information.'
       );
     }
   };

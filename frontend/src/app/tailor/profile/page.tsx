@@ -23,7 +23,7 @@ import {
 export default function TailorProfileSettingsPage() {
   const router = useRouter();
   const dispatch = useDispatch();
-  const { user, isAuthenticated } = useSelector((state: RootState) => state.auth);
+  const { user, isAuthenticated, isInitialized } = useSelector((state: RootState) => state.auth);
 
   const { data: profileResponse, refetch } = useGetMyTailorProfileQuery(undefined, {
     skip: !isAuthenticated || user?.role !== 'TAILOR',
@@ -41,12 +41,13 @@ export default function TailorProfileSettingsPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!isInitialized) return;
     if (!isAuthenticated) {
       router.push('/login');
     } else if (user?.role !== 'TAILOR') {
       router.push('/customer/dashboard');
     }
-  }, [isAuthenticated, user, router]);
+  }, [isInitialized, isAuthenticated, user, router]);
 
   useEffect(() => {
     const profile = profileResponse?.data || user?.tailorProfile;
@@ -89,11 +90,16 @@ export default function TailorProfileSettingsPage() {
         refetch();
       }
     } catch (err: any) {
-      setErrorMsg(err?.data?.message || err?.message || 'Could not update shop profile.');
+      setErrorMsg(
+        err?.data?.errors?.[0]?.message ||
+          err?.data?.message ||
+          err?.message ||
+          'Could not update shop profile.'
+      );
     }
   };
 
-  if (!isAuthenticated || user?.role !== 'TAILOR') return null;
+  if (!isInitialized || !isAuthenticated || user?.role !== 'TAILOR') return null;
 
   const inputClass =
     'w-full px-3.5 py-2.5 bg-[#FAF6E8] border border-[#E8DFC0] rounded-lg text-sm text-[#373312] placeholder:text-[#9A8F60] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FFA33D]';
